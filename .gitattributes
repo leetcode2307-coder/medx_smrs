@@ -1,0 +1,86 @@
+# ==========================================
+# FLUTTER / DART PROJECT LANGUAGE SETTINGS
+# ==========================================
+
+# ----- CORE LANGUAGES -----
+# Explicitly set Dart as the primary language
+*.dart linguist-language=Dart
+*.dart linguist-detectable=true
+
+# ----- MOBILE PLATFORM FILES -----
+# Android files (exclude from stats)
+*.gradle linguist-detectable=false
+*.properties linguist-detectable=false
+*.xml linguist-detectable=false
+*.kt linguist-detectable=false
+*.kts linguist-detectable=false
+*.java linguist-detectable=false
+
+# iOS files (exclude from stats)
+*.swift linguist-detectable=false
+*.h linguist-detectable=false
+*.m linguist-detectable=false
+*.plist linguist-detectable=false
+*.storyboard linguist-detectable=false
+*.xcworkspacedata linguist-detectable=false
+*.pbxproj linguist-detectable=false
+
+# ----- WEB FILES (Flutter Web) -----
+*.html linguist-detectable=false
+*.css linguist-detectable=false
+*.js linguist-detectable=false
+*.json linguist-detectable=false
+
+# ----- MARKUP & CONFIGURATION -----
+# Documentation files (exclude)
+*.md linguist-detectable=false
+*.yaml linguist-detectable=false
+*.yml linguist-detectable=false
+pubspec.yaml linguist-detectable=false
+analysis_options.yaml linguist-detectable=false
+
+# ----- IMAGES & ASSETS -----
+*.png linguist-detectable=false
+*.jpg linguist-detectable=false
+*.jpeg linguist-detectable=false
+*.gif linguist-detectable=false
+*.svg linguist-detectable=false
+*.webp linguist-detectable=false
+*.ico linguist-detectable=false
+*.ttf linguist-detectable=false
+*.otf linguist-detectable=false
+
+# ----- VENDOR / THIRD-PARTY CODE -----
+# Exclude entire folders that shouldn't count
+build/* linguist-vendored
+android/* linguist-vendored
+ios/* linguist-vendored
+web/* linguist-vendored
+linux/* linguist-vendored
+macos/* linguist-vendored
+windows/* linguist-vendored
+node_modules/* linguist-vendored
+
+# ----- SPECIFIC FILE OVERRIDES -----
+# If you use freezed or json_serializable, exclude generated files
+*.freezed.dart linguist-detectable=false
+*.g.dart linguist-detectable=false
+*.part.dart linguist-detectable=false
+*.mocks.dart linguist-detectable=false
+
+# ----- GIT CONFIGURATION -----
+# Text files should use LF line endings (Unix-style)
+* text=auto eol=lf
+
+# Shell scripts should use LF
+*.sh text eol=lf
+
+# Binary files shouldn't be modified
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.otf binary
