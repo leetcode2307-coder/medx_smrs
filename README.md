@@ -1,118 +1,52 @@
-# MedX – Smart Medicine Reminder 💊
+# MedX
 
-MedX is a **Smart Medicine Reminder System** designed to help users remember to take their medicines on time. The system combines a **Flutter mobile application**, **ESP32 hardware**, and **Firebase cloud services** to ensure medication adherence.
+MedX is a Flutter mobile application for managing medicine reminders and schedules. The app uses Firebase for authentication and data storage.
 
-The mobile app allows users to add medicines and schedule reminders. A smart medicine box powered by **ESP32** detects whether the user has taken the medicine. The device updates the status to the cloud as **taken** or **missed**, helping users and caretakers track medication usage.
+## Features
 
+- Add medicines and schedule reminders
+- Receive local notifications for medication times
+- Connect to the medicine box
+- Sign in with Firebase Authentication
+- Store schedule and medicine data in Firebase Firestore
 
+## Prerequisites
 
-# 🚀 Features
+- Flutter SDK installed
+- Android Studio or Xcode installed for platform-specific tooling
+- A connected device or emulator
+- Firebase configured for the Android and iOS apps
 
- 📅 Medicine Scheduling
+## Install
 
-Users can add medicines and set reminder times easily through the mobile app.
+1. Clone the repository:
 
- 🔔 Smart Notifications
+```bash
+git clone <repository-url>
+cd medx
+```
 
-The app sends timely reminders so users never miss their medication.
+2. Install Flutter dependencies:
 
- ☁️ Firebase Cloud Integration
+```bash
+flutter pub get
+```
 
-All medicine schedules and statuses are stored securely using Firebase.
+## Run the app
 
- 📡 ESP32 Smart Device
+Run the app on the connected device or emulator:
 
-The ESP32 device connects to WiFi and updates medicine status:
+```bash
+flutter run
+```
 
-* **Taken** → When the user presses the device button.
-* **Missed** → If the user does not press the button within the allowed time.
+To target a specific device:
 
- 📱 User-Friendly Mobile App
+```bash
+flutter run -d <device-id>
+```
 
-A simple and clean Flutter interface designed for easy usage.
+## Notes
 
- 🔐 User Authentication
-
-Secure login and signup using Firebase Authentication.
-
-
-
-🏗️ System Architecture
-
-
-Flutter Mobile App
-        │
-        │
-        ▼
-   Firebase Backend
-   (Auth + Firestore)
-        │
-        │
-        ▼
-     ESP32 Device
- (Smart Medicine Box)
-
-
-
-
-⚙️ Workflow
-
-1. User logs in to the mobile app.
-2. User adds medicine schedules.
-3. Data is stored in **Firebase Firestore**.
-4. The app sends reminder notifications at scheduled times.
-5. User presses the **ESP32 button** after taking medicine.
-6. ESP32 updates the medicine status in Firebase:
-
-   * taken
-   * missed
-7. The updated status is reflected in the mobile app.
-
-
-
-🛠️ Tech Stack
-
-## Mobile Application
-
-* Flutter
-* Dart
-* Local Notifications
-
-## Backend
-
-* Firebase Authentication
-* Cloud Firestore
-
-## Hardware
-
-* ESP32 / ESP32-C3
-* Push Button
-* WiFi Connectivity
-
-
-🔧 ESP32 Functionality
-
-The ESP32 smart medicine box performs the following tasks:
-
-* Connects to WiFi
-* Communicates with Firebase Firestore
-* Updates medicine status
-
-Status updates:
-
-* **taken** → When the user presses the button
-* **missed** → When the user does not press the button within the set time
-
-
-
-🎯 Problem Statement
-
-Many patients forget to take medicines on time, especially elderly people and patients with strict medication schedules. Missing doses can lead to serious health complications.
-
-MedX solves this problem by providing a **smart reminder system with cloud tracking**, ensuring medicines are taken on time.
-
-
-
-
-
-
+- This repository contains the Flutter mobile application only.
+- Firebase configuration files should be set up in the `android` and `ios` folders before running.
