@@ -7,7 +7,9 @@ import 'package:medx/onboarding/ui/onboarding_page3.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  final VoidCallback? onComplete;
+
+  const OnboardingScreen({super.key, this.onComplete});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -16,8 +18,31 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _controller = PageController();
   bool onLastPage = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _finishOnboarding() async {
+    await OnboardingService.setSeen();
+    if (!mounted) return;
+    if (widget.onComplete != null) {
+      widget.onComplete!();
+      return;
+    }
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: Stack(
         children: [
@@ -28,39 +53,63 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onLastPage = (index == 2);
               });
             },
-            children: [OnboardingPage1(), OnboardingPage2(), OnboardingPage3()],
+            children: const [
+              OnboardingPage1(),
+              OnboardingPage2(),
+              OnboardingPage3(),
+            ],
           ),
           Container(
-            alignment: Alignment(0, 0.9),
+            alignment: const Alignment(0, 0.9),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 //skip
-                GestureDetector(
-                    onTap: () {
-                      _controller.jumpToPage(2);
-                    },
-                    child: Text("skip")),
-                SmoothPageIndicator(controller: _controller, count: 3),
+                TextButton(
+                  onPressed: () {
+                    _controller.jumpToPage(2);
+                  },
+                  child: Text(
+                    "skip",
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
+                  ),
+                ),
+                SmoothPageIndicator(
+                  controller: _controller,
+                  count: 3,
+                  effect: WormEffect(
+                    activeDotColor: colorScheme.primary,
+                    dotColor: colorScheme.outlineVariant,
+                    dotHeight: 10,
+                    dotWidth: 10,
+                  ),
+                ),
                 onLastPage
-                    ? GestureDetector(
-                        onTap: () async {
-                          await OnboardingService.setSeen();
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const LoginScreen(),
-                            ),
+                    ? TextButton(
+                        onPressed: _finishOnboarding,
+                        child: Text(
+                          "done",
+                          style: TextStyle(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      )
+                    : TextButton(
+                        onPressed: () {
+                          _controller.nextPage(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeIn,
                           );
                         },
-                        child: Text("done"))
-                    : GestureDetector(
-                        onTap: () {
-                          _controller.nextPage(
-                              duration: Duration(microseconds: 500),
-                              curve: Curves.easeIn);
-                        },
-                        child: Text("next")),
+                        child: Text(
+                          "next",
+                          style: TextStyle(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
               ],
             ),
           ),

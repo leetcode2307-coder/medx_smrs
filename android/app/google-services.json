@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "966857592415-1ceueeb1n00ldk2oj1s4vku81j139jn6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.medx",
+            "certificate_hash": "5b24e0ea96809fb5e6b843f43432e51db5dbccfc"
+          }
+        },
+        {
           "client_id": "966857592415-e394hrjr49nf100l6be2j5ipldmrfp1c.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

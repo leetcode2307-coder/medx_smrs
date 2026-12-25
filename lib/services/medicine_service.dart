@@ -159,6 +159,16 @@ class MedicineService {
     }
   }
 
+  Stream<QuerySnapshot> getSchedulesForMedicine(String medicineId) {
+    if (_userId == null) return const Stream.empty();
+    return _firestore
+        .collection('users')
+        .doc(_userId!)
+        .collection('schedules')
+        .where('medicineId', isEqualTo: medicineId)
+        .snapshots();
+  }
+
   Stream<QuerySnapshot> getLogs() {
     if (_userId == null) return Stream.empty();
     return _firestore

@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     id("com.android.application")
     id("com.google.gms.google-services")
@@ -7,11 +9,11 @@ plugins {
 
 android {
     namespace = "com.example.medx"
-    compileSdk = 35   // ✅ Updated to SDK 35
+    compileSdk = flutter.compileSdkVersion
 
     defaultConfig {
         applicationId = "com.example.medx"
-        minSdk = 23
+        minSdk = flutter.minSdkVersion
         targetSdk = 35   // ✅ Updated to SDK 35
         versionCode = 1
         versionName = "1.0"
@@ -25,14 +27,16 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
-    kotlinOptions {
-        jvmTarget = "11"
-    }
-
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.getByName("debug")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_11
     }
 }
 
@@ -41,8 +45,6 @@ flutter {
 }
 
 dependencies {
-    implementation(kotlin("stdlib", "1.8.21"))
-
     // ✅ Update desugar_jdk_libs to 2.1.4+ (required by flutter_local_notifications)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

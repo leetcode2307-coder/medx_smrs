@@ -5,9 +5,9 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FB),
+    final colorScheme = Theme.of(context).colorScheme;
 
+    return Scaffold(
       appBar: AppBar(
         title: const Text("About MedX"),
         centerTitle: true,
@@ -25,13 +25,13 @@ class AboutScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.blue.shade50,
+                color: colorScheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.medication_rounded,
                 size: 50,
-                color: Colors.blue,
+                color: colorScheme.onPrimaryContainer,
               ),
             ),
 
@@ -48,11 +48,11 @@ class AboutScreen extends StatelessWidget {
 
             const SizedBox(height: 6),
 
-            const Text(
+            Text(
               "Smart Medicine Reminder",
               style: TextStyle(
                 fontSize: 15,
-                color: Colors.grey,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
 
@@ -64,8 +64,8 @@ class AboutScreen extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Padding(
-                padding: EdgeInsets.all(18),
+              child: Padding(
+                padding: const EdgeInsets.all(18),
                 child: Text(
                   "MedX helps users manage their daily medication schedule easily. "
                   "The app provides smart reminders so that no medicine dose is missed. "
@@ -74,7 +74,7 @@ class AboutScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     height: 1.5,
-                    color: Colors.black87,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -84,6 +84,7 @@ class AboutScreen extends StatelessWidget {
 
             /// Features
             _featureTile(
+              context,
               Icons.notifications_active_outlined,
               "Smart Reminders",
               "Get timely notifications for medicines",
@@ -92,6 +93,7 @@ class AboutScreen extends StatelessWidget {
             const SizedBox(height: 12),
 
             _featureTile(
+              context,
               Icons.medication_outlined,
               "Medicine Management",
               "Add, edit, and manage medicines easily",
@@ -100,6 +102,7 @@ class AboutScreen extends StatelessWidget {
             const SizedBox(height: 12),
 
             _featureTile(
+              context,
               Icons.security_outlined,
               "Secure Data",
               "User data stored safely using Firebase",
@@ -108,10 +111,10 @@ class AboutScreen extends StatelessWidget {
             const SizedBox(height: 30),
 
             /// Version
-            const Text(
+            Text(
               "Version 1.0.0",
               style: TextStyle(
-                color: Colors.grey,
+                color: colorScheme.onSurfaceVariant,
                 fontSize: 14,
               ),
             ),
@@ -124,7 +127,9 @@ class AboutScreen extends StatelessWidget {
     );
   }
 
-  static Widget _featureTile(IconData icon, String title, String subtitle) {
+  static Widget _featureTile(
+      BuildContext context, IconData icon, String title, String subtitle) {
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Card(
       elevation: 1,
@@ -135,10 +140,10 @@ class AboutScreen extends StatelessWidget {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.blue.shade50,
+            color: colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: Colors.blue),
+          child: Icon(icon, color: colorScheme.onPrimaryContainer),
         ),
         title: Text(title),
         subtitle: Text(subtitle),

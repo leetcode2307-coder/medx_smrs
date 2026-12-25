@@ -189,9 +189,9 @@ class _AddMedicineState extends State<AddMedicine> {
   Widget buildTimes(){
 
     if(selectedTimes.isEmpty){
-      return const Text(
+      return Text(
         "No time added",
-        style: TextStyle(color: Colors.grey),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
       );
     }
 
@@ -390,7 +390,7 @@ class _AddMedicineState extends State<AddMedicine> {
 
           if(_isSaving)
             const ColoredBox(
-              color: Colors.black26,
+              color: Colors.black54,
               child: Center(child: CircularProgressIndicator()),
             )
 

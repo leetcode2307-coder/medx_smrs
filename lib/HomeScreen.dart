@@ -14,6 +14,10 @@ import 'package:medx/services/notification_service.dart';
 import 'package:medx/auth/data/auth_repository.dart';
 import 'package:medx/auth/data/auth_service.dart';
 import 'package:medx/auth/logic/auth_controller.dart';
+import 'package:medx/theme/theme_controller.dart';
+import 'package:medx/widgets/appearance_sheet.dart';
+import 'package:medx/widgets/feature_cards_grid.dart';
+import 'package:medx/widgets/medicine_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -36,31 +40,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   late AnimationController _animationController;
 
   // Feature cards data
-  final List<Map<String, dynamic>> _featureCards = [
-    {
-      "icon": Icons.alarm,
-      "title": "Never Miss Medicine",
-      "desc": "Smart reminders help you stay on track",
-      "color": Colors.blue,
-    },
-    {
-      "icon": Icons.medication,
-      "title": "Track Your Pills",
-      "desc": "Monitor your medication schedule easily",
-      "color": Colors.orange,
-    },
-    {
-      "icon": Icons.insights,
-      "title": "Health Insights",
-      "desc": "Visualize your health progress daily",
-      "color": Colors.green,
-    },
-    {
-      "icon": Icons.favorite,
-      "title": "Stay Healthy",
-      "desc": "Maintain a consistent health routine",
-      "color": Colors.purple,
-    },
+  final List<FeatureCardItem> _featureCards = const [
+    FeatureCardItem(
+      icon: Icons.alarm,
+      title: "Smart Alerts",
+      desc: "Never miss a dose",
+      color: Colors.blue,
+    ),
+    FeatureCardItem(
+      icon: Icons.medication,
+      title: "Track Pills",
+      desc: "Manage pill times",
+      color: Colors.orange,
+    ),
+    FeatureCardItem(
+      icon: Icons.insights,
+      title: "Health Insights",
+      desc: "See daily progress",
+      color: Colors.green,
+    ),
+    FeatureCardItem(
+      icon: Icons.favorite,
+      title: "Stay Healthy",
+      desc: "Build daily habits",
+      color: Colors.purple,
+    ),
   ];
 
   @override
@@ -96,7 +100,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         if (await file.exists()) _profileImage = file;
       }
       final name = prefs.getString('profile_name_${currentUser.uid}');
-      if (name != null && name.isNotEmpty) _userName = name;
+      if (name != null && name.isNotEmpty) {
+        _userName = name;
+      } else if (currentUser.displayName != null &&
+          currentUser.displayName!.trim().isNotEmpty) {
+        _userName = currentUser.displayName!.trim();
+      }
       if (mounted) setState(() {});
     } catch (e, st) {
       debugPrint("Error loading profile: $e\n$st");
@@ -193,14 +202,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (currentUser == null) return const Scaffold(body: Center(child: Text("User not logged in")));
 
     return Scaffold(
-      backgroundColor: const Color(0xffF6F8FB),
       drawer: _buildDrawer(),
       appBar: AppBar(centerTitle: true, title: const Text("MedX")),
-      body: Column(
-        children: [
-          _animatedFeatureCardsGrid(),
-          Expanded(child: _medicineList(currentUser.uid)),
-        ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 920),
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: FeatureCardsGrid(
+                  cards: _featureCards,
+                  animationController: _animationController,
+                ),
+              ),
+              _medicineSliver(currentUser.uid),
+              const SliverToBoxAdapter(child: SizedBox(height: 88)),
+            ],
+          ),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddMedicine())),
@@ -210,124 +229,84 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _animatedFeatureCardsGrid() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: _featureCards.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 3 / 1.5,
-        ),
-        itemBuilder: (context, index) {
-          final card = _featureCards[index];
-          final animation = Tween<Offset>(
-            begin: const Offset(0, 0.3),
-            end: Offset.zero,
-          ).animate(
-            CurvedAnimation(
-              parent: _animationController,
-              curve: Interval(0.1 * index, 0.6 + 0.1 * index, curve: Curves.easeOut),
-            ),
-          );
-          final opacity = Tween<double>(begin: 0, end: 1).animate(
-            CurvedAnimation(
-              parent: _animationController,
-              curve: Interval(0.1 * index, 0.6 + 0.1 * index, curve: Curves.easeIn),
-            ),
-          );
-
-          return AnimatedBuilder(
-            animation: _animationController,
-            builder: (context, child) {
-              return Opacity(
-                opacity: opacity.value,
-                child: Transform.translate(offset: animation.value, child: child),
-              );
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color: card['color'].withOpacity(0.1),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: const [
-                  BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2)),
-                ],
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: card['color'],
-                    child: Icon(card['icon'], size: 24, color: Colors.white),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(card['title'],
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        Text(card['desc'],
-                            style: const TextStyle(fontSize: 11, color: Colors.black54),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _medicineList(String uid) {
+  Widget _medicineSliver(String uid) {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('users').doc(uid).collection('medicines').snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('medicines')
+          .snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) return _emptyState();
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+              child: _emptyState(),
+            ),
+          );
+        }
 
         final medicines = snapshot.data!.docs;
-        return ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: medicines.length,
-          itemBuilder: (context, index) {
-            final doc = medicines[index];
-            final data = doc.data() as Map<String, dynamic>? ?? {};
-            return _MedicineCard(
-              medicineId: doc.id,
-              data: data,
-              onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddMedicine(medicineId: doc.id, existingData: data))),
-              onDelete: () async => await _medicineService.deleteMedicine(doc.id),
-            );
-          },
+        final isCompact = MediaQuery.sizeOf(context).width < 430;
+        return SliverPadding(
+          padding: EdgeInsets.symmetric(
+            horizontal: isCompact ? 12 : 16,
+            vertical: 6,
+          ),
+          sliver: SliverList.builder(
+            itemCount: medicines.length,
+            itemBuilder: (context, index) {
+              final doc = medicines[index];
+              final data = doc.data() as Map<String, dynamic>? ?? {};
+              return MedicineCard(
+                medicineId: doc.id,
+                data: data,
+                schedulesStream:
+                    _medicineService.getSchedulesForMedicine(doc.id),
+                onEdit: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        AddMedicine(medicineId: doc.id, existingData: data),
+                  ),
+                ),
+                onDelete: () async =>
+                    await _medicineService.deleteMedicine(doc.id),
+              );
+            },
+          ),
         );
       },
     );
   }
 
-  Widget _emptyState() => const Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.medication_outlined, size: 70, color: Colors.grey),
-            SizedBox(height: 16),
-            Text("No medicines added yet", style: TextStyle(fontSize: 18, color: Colors.grey)),
-          ],
-        ),
-      );
+  Widget _emptyState() {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.medication_outlined, size: 70, color: muted),
+          const SizedBox(height: 16),
+          Text(
+            "No medicines added yet",
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 18, color: muted),
+          ),
+        ],
+      ),
+    );
+  }
 
   Drawer _buildDrawer() {
+    final colorScheme = Theme.of(context).colorScheme;
     return Drawer(
       child: SafeArea(
         child: Column(
@@ -335,29 +314,55 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             DrawerHeader(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   GestureDetector(
                     onTap: _pickImage,
                     child: CircleAvatar(
-                      radius: 35,
-                      backgroundColor: Colors.blue.shade50,
-                      backgroundImage: _profileImage != null ? FileImage(_profileImage!) : null,
-                      child: _profileImage == null ? const Icon(Icons.person, size: 36, color: Colors.blue) : null,
+                      radius: 30,
+                      backgroundColor: colorScheme.primaryContainer,
+                      backgroundImage: _profileImage != null
+                          ? FileImage(_profileImage!)
+                          : null,
+                      child: _profileImage == null
+                          ? Icon(Icons.person,
+                              size: 32, color: colorScheme.onPrimaryContainer)
+                          : null,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
                   GestureDetector(
                     onTap: _editNameDialog,
                     child: Row(
                       children: [
-                        Text(_userName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        Flexible(
+                          child: Text(
+                            _userName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
                         const SizedBox(width: 6),
-                        const Icon(Icons.edit, size: 16, color: Colors.grey),
+                        Icon(Icons.edit,
+                            size: 16, color: colorScheme.onSurfaceVariant),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(user?.email ?? "", style: const TextStyle(fontSize: 13, color: Colors.grey)),
+                  const SizedBox(height: 4),
+                  Text(
+                    user?.email ?? "",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -365,6 +370,25 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               leading: const Icon(Icons.analytics_outlined),
               title: const Text("Analytics"),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DashboardScreen())),
+            ),
+            ValueListenableBuilder<ThemeMode>(
+              valueListenable: ThemeController.instance,
+              builder: (context, mode, _) {
+                return ListTile(
+                  leading: const Icon(Icons.brightness_6_outlined),
+                  title: const Text("Appearance"),
+                  subtitle: Text(
+                    themeModeLabel(mode),
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
+                  ),
+                  onTap: () {
+                    final scaffoldNavigator = Navigator.of(context);
+                    final rootContext = scaffoldNavigator.context;
+                    scaffoldNavigator.pop();
+                    showAppearanceSheet(rootContext);
+                  },
+                );
+              },
             ),
             ListTile(
               leading: const Icon(Icons.info_outline),
@@ -375,50 +399,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ListTile(
               leading: const Icon(Icons.logout),
               title: const Text("Logout"),
-              onTap: () async => await _authController.logout(),
+              onTap: () async {
+                final navigator = Navigator.of(context);
+                final messenger = ScaffoldMessenger.of(context);
+                try {
+                  navigator.popUntil((route) => route.isFirst);
+                  await _authController.logout();
+                } catch (e) {
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text("Failed to log out. Please try again."),
+                    ),
+                  );
+                }
+              },
             ),
             const SizedBox(height: 20)
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MedicineCard extends StatelessWidget {
-  final String medicineId;
-  final Map<String, dynamic> data;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  const _MedicineCard({
-    required this.medicineId,
-    required this.data,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      child: ListTile(
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(10)),
-          child: const Icon(Icons.medication, color: Colors.blue),
-        ),
-        title: Text(data['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text("${data['type'] ?? ''} • ${data['dosage'] ?? ''}"),
-        trailing: PopupMenuButton<String>(
-          onSelected: (v) {
-            if (v == "edit") onEdit();
-            if (v == "delete") onDelete();
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: "edit", child: Text("Edit")),
-            PopupMenuItem(value: "delete", child: Text("Delete")),
           ],
         ),
       ),

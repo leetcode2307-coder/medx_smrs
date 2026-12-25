@@ -1,14 +1,23 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:medx/HomeScreen.dart';
+import 'package:medx/auth/data/auth_service.dart';
 import 'package:medx/auth/ui/login_screen.dart';
+import 'package:medx/auth/ui/signup_screen.dart';
 import 'package:medx/firebase_options.dart';
 import 'package:medx/onboarding/onboarding_screen.dart';
 import 'package:medx/onboarding/onboarding_service.dart';
 import 'package:medx/services/notification_service.dart';
 import 'package:medx/services/permission_service.dart';
+import 'package:medx/theme/app_theme.dart';
+import 'package:medx/theme/theme_controller.dart';
+
+final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
+    GlobalKey<ScaffoldMessengerState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +28,7 @@ void main() async {
 
   await NotificationService.init();
   await PermissionService.requestNotificationPermission();
+  await ThemeController.instance.load();
 
   runApp(const MyApp());
 }
@@ -28,44 +38,19 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'MedX',
-      theme: _buildTheme(),
-      home: const AppRoot(),
-    );
-  }
-
-  ThemeData _buildTheme() {
-    final base = ThemeData(
-      useMaterial3: true,
-      colorSchemeSeed: const Color(0xFF2563EB),
-      brightness: Brightness.light,
-    );
-
-    return base.copyWith(
-      textTheme: GoogleFonts.poppinsTextTheme(base.textTheme),
-      scaffoldBackgroundColor: const Color(0xffF4F6FA),
-      appBarTheme: const AppBarTheme(
-        centerTitle: true,
-        elevation: 0,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-      ),
-      cardTheme: CardThemeData(
-        elevation: 1.5,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.instance,
+      builder: (context, themeMode, _) {
+        return MaterialApp(
+          scaffoldMessengerKey: _scaffoldMessengerKey,
+          debugShowCheckedModeBanner: false,
+          title: 'MedX',
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: themeMode,
+          home: const AppRoot(),
+        );
+      },
     );
   }
 }
@@ -78,8 +63,13 @@ class AppRoot extends StatefulWidget {
 }
 
 class _AppRootState extends State<AppRoot> {
-  bool? isFirstTime;
-  User? user;
+  final AuthService _authService = AuthService();
+  StreamSubscription<User?>? _authSubscription;
+
+  bool? _isFirstTime;
+  bool _authResolved = false;
+  bool _showSignup = false;
+  User? _user;
 
   @override
   void initState() {
@@ -87,40 +77,79 @@ class _AppRootState extends State<AppRoot> {
     _initApp();
   }
 
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
+
   Future<void> _initApp() async {
-    // Check onboarding
+    // Check onboarding first
     final firstTime = await OnboardingService.isFirstTime();
+    if (!mounted) return;
     setState(() {
-      isFirstTime = firstTime;
+      _isFirstTime = firstTime;
     });
 
-    // Listen to auth changes
-    FirebaseAuth.instance.authStateChanges().listen((currentUser) {
+    // Listen to auth changes (cancelled in dispose)
+    _authSubscription =
+        FirebaseAuth.instance.authStateChanges().listen((currentUser) {
+      if (!mounted) return;
       setState(() {
-        user = currentUser;
+        _user = currentUser;
+        _authResolved = true;
+        if (currentUser != null) {
+          _showSignup = false;
+        }
       });
+    });
+
+    // On web, surface errors from redirect-based Google sign-in fallback
+    if (kIsWeb) {
+      final redirectError = await _authService.getRedirectError();
+      if (!mounted || redirectError == null) return;
+      _scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(redirectError)),
+      );
+    }
+  }
+
+  void _completeOnboarding() {
+    if (!mounted) return;
+    setState(() {
+      _isFirstTime = false;
+      _showSignup = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // Show splash while checking onboarding
-    if (isFirstTime == null) {
+    // Show splash while checking onboarding or initial auth state
+    if (_isFirstTime == null || (!_authResolved && _isFirstTime == false)) {
       return const SplashScreen();
     }
 
-    // Show onboarding if first time
-    if (isFirstTime == true) {
-      return const OnboardingScreen();
+    // Show onboarding if first time (never replaces AppRoot)
+    if (_isFirstTime == true) {
+      return OnboardingScreen(onComplete: _completeOnboarding);
     }
 
-    // Show HomeScreen if logged in
-    if (user != null) {
-      return const HomeScreen();
+    // Keyed by uid so switching accounts resets HomeScreen state cleanly
+    final currentUser = _user;
+    if (currentUser != null) {
+      return HomeScreen(key: ValueKey(currentUser.uid));
     }
 
-    // Otherwise, show login
-    return const LoginScreen();
+    // Toggle between login and signup without unmounting AppRoot
+    if (_showSignup) {
+      return SignupScreen(
+        onSwitchToLogin: () => setState(() => _showSignup = false),
+      );
+    }
+
+    return LoginScreen(
+      onSwitchToSignup: () => setState(() => _showSignup = true),
+    );
   }
 }
 

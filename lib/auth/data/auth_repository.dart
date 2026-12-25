@@ -14,8 +14,8 @@ class AuthRepository {
     await _service.login(email, password);
   }
 
-  Future<void> signInWithGoogle() async {
-    await _service.signInWithGoogle();
+  Future<bool> signInWithGoogle() async {
+    return _service.signInWithGoogle();
   }
 
   Future<void> sendPasswordReset(String email) async {

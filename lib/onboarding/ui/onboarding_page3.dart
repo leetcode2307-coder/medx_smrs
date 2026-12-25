@@ -5,8 +5,12 @@ class OnboardingPage3 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
-      color: Colors.white,
+      color: isDark ? theme.scaffoldBackgroundColor : Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -16,35 +20,47 @@ class OnboardingPage3 extends StatelessWidget {
           // 🖼️ Illustration
           Expanded(
             flex: 5,
-            child: Image.asset(
-              'assets/images/onboarding_3.png',
-              fit: BoxFit.contain,
-            ),
+            child: isDark
+                ? Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.95),
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                    child: Image.asset(
+                      'assets/images/onboarding_3.png',
+                      fit: BoxFit.contain,
+                    ),
+                  )
+                : Image.asset(
+                    'assets/images/onboarding_3.png',
+                    fit: BoxFit.contain,
+                  ),
           ),
 
           const SizedBox(height: 30),
 
           // 📝 Title
-          const Text(
+          Text(
             'Never Forget Again',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: colorScheme.onSurface,
             ),
           ),
 
           const SizedBox(height: 12),
 
           // 🧾 Subtitle
-          const Text(
+          Text(
             'Receive timely notifications so you never miss a dose.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 16,
               height: 1.5,
-              color: Colors.black54,
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
 

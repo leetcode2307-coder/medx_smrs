@@ -1,11 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class PermissionService {
   static Future<void> requestNotificationPermission() async {
-    final status = await Permission.notification.status;
+    if (kIsWeb ||
+        (defaultTargetPlatform != TargetPlatform.android &&
+            defaultTargetPlatform != TargetPlatform.iOS)) {
+      return;
+    }
 
-    if (!status.isGranted) {
-      await Permission.notification.request();
+    try {
+      final status = await Permission.notification.status;
+
+      if (!status.isGranted) {
+        await Permission.notification.request();
+      }
+    } catch (e) {
+      debugPrint('Failed to request notification permission: $e');
     }
   }
 }
